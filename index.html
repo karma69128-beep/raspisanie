@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Расписание">
+<title>Расписание</title>
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<meta name="claude:search" content="Мобильное расписание уроков и звонков второй смены с живым таймером до конца урока или перемены и тонким прогресс-баром. Дни недели, быстрый переключатель Сегодня или Завтра, список предметов с меткой идущего урока и длительностью перемен, сворачиваемая сетка звонков. Сворачиваемый список учеников класса, плашка классного руководителя и ссылка на Instagram школы. Показывает текущую четверть, учебную неделю, каникулы и праздники, кабинеты по предметам. Строгий True Black OLED дизайн в стиле нативного приложения iOS.">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #000000;
+    --surface: #09090B;
+    --raised: #0E0E11;
+    --line: #18181B;
+    --border: #1C1C1F;
+    --text: #F5F5F7;
+    --muted: #71717A;
+    --faint: #52525B;
+    --dim: #3F3F46;
+    --live: #30D158;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { background: var(--bg); color: var(--text); }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    -webkit-text-size-adjust: 100%;
+    font-size: 15px;
+    line-height: 1.35;
+    padding:
+      calc(env(safe-area-inset-top) + 12px)
+      calc(env(safe-area-inset-right) + 14px)
+      calc(env(safe-area-inset-bottom) + 24px)
+      calc(env(safe-area-inset-left) + 14px);
+    max-width: 480px;
+    margin: 0 auto;
+    overflow-x: clip;
+  }
+  button { font-family: inherit; cursor: pointer; }
+  button:focus-visible, summary:focus-visible { outline: 1px solid #FFFFFF; outline-offset: -1px; }
+
+  /* ---------- Четверть / неделя ---------- */
+  .term {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+    margin: 0 4px 8px; font-size: 12px; color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .term b { font-weight: 500; color: var(--text); }
+  .term span:last-child { white-space: nowrap; }
+
+  /* ---------- Таймер ---------- */
+  .timer {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px 14px;
+  }
+  .timer-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .timer-label { font-size: 13px; color: var(--muted); }
+  .clock { font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .timer-value {
+    font-size: 38px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1;
+    margin: 4px 0 2px; color: #FFFFFF;
+    font-variant-numeric: tabular-nums;
+  }
+  .timer-value.calm { font-size: 24px; letter-spacing: -0.02em; margin: 6px 0 3px; }
+  .timer-sub { font-size: 13px; color: var(--text); }
+  .timer-sub .m { color: var(--muted); }
+  .timer-sub:empty { display: none; }
+  .progress { height: 2px; background: var(--line); border-radius: 1px; margin-top: 12px; overflow: hidden; }
+  .progress > div { height: 100%; width: 0; background: #FFFFFF; transition: width .5s linear; }
+  .progress.hidden { display: none; }
+
+  /* ---------- Дни недели ---------- */
+  .seg {
+    display: grid; gap: 2px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 2px;
+  }
+  .days { grid-template-columns: repeat(6, 1fr); margin-top: 10px; }
+  .seg button {
+    position: relative; border: none; background: transparent; color: var(--muted);
+    font-size: 13px; font-weight: 500; height: 32px; border-radius: 8px;
+    transition: background .15s, color .15s;
+  }
+  .seg button.active { background: #FFFFFF; color: #000000; }
+  .days button.today:not(.active) { color: var(--text); }
+  .days button.today::after {
+    content: ""; position: absolute; left: 50%; bottom: 3px;
+    width: 4px; height: 4px; margin-left: -2px; border-radius: 50%;
+    background: currentColor;
+  }
+
+  /* ---------- Заголовок дня + Сегодня/Завтра ---------- */
+  .dayhead {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin: 16px 2px 8px;
+  }
+  .dayname { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+  .daymeta { font-size: 12px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+  .quick { grid-template-columns: 1fr 1fr; flex: 0 0 auto; border-radius: 9px; }
+  .quick button { height: 28px; padding: 0 12px; font-size: 12px; border-radius: 7px; white-space: nowrap; }
+
+  /* ---------- Список уроков ---------- */
+  .list {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--bg);
+  }
+  .row {
+    position: relative;
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 14px;
+    transition: opacity .3s, background .3s;
+  }
+  .num {
+    flex: 0 0 16px; font-size: 13px; color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .body { flex: 1; }
+  .subject {
+    font-size: 15px; font-weight: 500; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .status {
+    display: flex; align-items: center; gap: 6px; margin-top: 2px;
+    font-size: 11px; font-weight: 600; letter-spacing: .04em; color: var(--live);
+  }
+  .status .left { color: var(--muted); font-weight: 400; letter-spacing: 0; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--live); animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  @media (prefers-reduced-motion: reduce) { .dot { animation: none; } .progress > div { transition: none; } }
+  .time {
+    font-size: 13px; color: var(--muted);
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .row.past { opacity: .32; }
+  .row.current { background: var(--raised); }
+  .row.current::before {
+    content: ""; position: absolute; left: 0; top: 8px; bottom: 8px;
+    width: 2px; border-radius: 0 2px 2px 0; background: #FFFFFF;
+  }
+  .row.current .num, .row.current .subject { color: #FFFFFF; }
+  .row.current .time { color: #A1A1AA; }
+  .meta-line {
+    display: flex; align-items: center; gap: 8px; margin-top: 2px;
+    font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden;
+  }
+  .room { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+  @media (max-width: 380px) { .quick button { padding: 0 9px; } }
+  .row.current .room { color: #D4D4D8; }
+  .meta-line .status { margin-top: 0; }
+
+  /* Пометка перемены между уроками */
+  .gap {
+    display: flex; align-items: center; gap: 10px;
+    padding: 0 14px 0 42px; height: 20px;
+    font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums;
+    transition: opacity .3s;
+  }
+  .gap::before, .gap::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .gap::before { flex: 0 0 0; }
+  .gap.past { opacity: .4; }
+  .gap.now { color: #FFFFFF; height: 26px; background: var(--raised); }
+  .gap.now::after { background: var(--border); }
+  .gap.now .live { width: 6px; height: 6px; border-radius: 50%; background: var(--live); animation: pulse 2s ease-in-out infinite; }
+
+  .empty { padding: 26px 16px 24px; text-align: center; }
+  .empty b { display: block; font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+  .empty span { font-size: 13px; color: var(--muted); }
+
+  /* ---------- Звонки (сворачиваемый блок) ---------- */
+  .bells-box {
+    margin-top: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .bells-box summary {
+    list-style: none; display: flex; align-items: center; gap: 10px;
+    padding: 12px 14px; cursor: pointer; user-select: none; -webkit-user-select: none;
+  }
+  .bells-box summary::-webkit-details-marker { display: none; }
+  .bells-box .t { flex: 1; font-size: 15px; font-weight: 500; }
+  .bells-box .r { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .chev { width: 14px; height: 14px; color: var(--muted); transition: transform .2s; flex: none; }
+  .bells-box[open] .chev { transform: rotate(90deg); }
+  .bells {
+    width: 100%; border-collapse: collapse;
+    font-size: 13px; font-variant-numeric: tabular-nums;
+    border-top: 1px solid var(--line);
+  }
+  .bells td { padding: 8px 14px; border-top: 1px solid var(--line); white-space: nowrap; }
+  .bells tr:first-child td { border-top: none; }
+  .bells td:first-child { color: var(--muted); width: 64px; padding-right: 0; }
+  .bells td:nth-child(2) { color: var(--text); }
+  .bells td:last-child { text-align: right; color: var(--muted); }
+  .bells tr.head td { font-size: 11px; color: var(--dim); padding-top: 8px; padding-bottom: 6px; }
+  .bells tr.now td:first-child, .bells tr.now td:nth-child(2) { color: #FFFFFF; font-weight: 500; }
+  .bells tr.brk-now td:last-child { color: #FFFFFF; }
+
+  /* ---------- Вкладка «Класс» ---------- */
+  .acc + .bells-box { margin-top: 10px; }
+  .count {
+    font-size: 12px; font-weight: 500; color: #A1A1AA;
+    font-variant-numeric: tabular-nums;
+    padding: 1px 8px; border-radius: 999px; background: #18181B;
+  }
+  .chev-down { width: 14px; height: 14px; color: var(--muted); flex: none; transition: transform .25s ease; }
+  .acc[open] .chev-down { transform: rotate(180deg); }
+  .students {
+    border-top: 1px solid var(--line);
+    padding: 12px 14px 14px;
+    font-size: 14px; line-height: 1.6; color: #E4E4E7;
+  }
+  .students ol { list-style: none; }
+  .students li {
+    display: flex; align-items: baseline; gap: 12px;
+    padding: 6px 0; border-top: 1px solid var(--line);
+  }
+  .students li:first-child { border-top: none; padding-top: 0; }
+  .students li:last-child { padding-bottom: 0; }
+  .students .i { flex: 0 0 18px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+  .students .none { font-size: 13px; color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) { .chev-down { transition: none; } }
+
+  /* ---------- Классный руководитель + Instagram ---------- */
+  .info { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: stretch; }
+  .grade {
+    flex: none; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 10px 14px;
+  }
+  .grade .cap { font-size: 11px; color: var(--muted); }
+  .grade .val { font-size: 14px; font-weight: 600; color: #FFFFFF; margin-top: 1px; white-space: nowrap; letter-spacing: -0.01em; }
+  .teacher {
+    flex: 1; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 10px 14px;
+  }
+  .teacher .cap { font-size: 11px; color: var(--muted); }
+  .teacher .name { font-size: 14px; font-weight: 500; color: var(--text); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .insta {
+    flex: 1 1 100%; display: flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 0 14px; min-height: 44px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    color: #E4E4E7; font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap;
+    transition: background .15s;
+  }
+  .insta:active { background: #111111; }
+  .insta:focus-visible { outline: 1px solid #FFFFFF; outline-offset: -1px; }
+  .insta svg { width: 16px; height: 16px; flex: none; }
+</style>
+</head>
+<body>
+
+  <div class="term" id="term"><span>&nbsp;</span><span></span></div>
+
+  <section class="timer" aria-live="polite">
+    <div class="timer-top">
+      <div class="timer-label" id="tLabel">&nbsp;</div>
+      <div class="clock" id="clock"></div>
+    </div>
+    <div class="timer-value" id="tValue">--:--</div>
+    <div class="timer-sub" id="tSub"></div>
+    <div class="progress hidden" id="tProg"><div id="tBar"></div></div>
+  </section>
+
+  <nav class="seg days" id="days" role="tablist" aria-label="Дни недели"></nav>
+
+  <div class="dayhead">
+    <div>
+      <div class="dayname" id="dayName"></div>
+      <div class="daymeta" id="dayMeta"></div>
+    </div>
+    <div class="seg quick" id="quick">
+      <button type="button" id="qToday">Сегодня</button>
+      <button type="button" id="qNext">Далее</button>
+    </div>
+  </div>
+
+  <div class="list" id="lessons"></div>
+
+  <details class="bells-box acc" id="studentsBox">
+    <summary>
+      <span class="t">Ученики</span>
+      <span class="count" id="stCount">0</span>
+      <svg class="chev-down" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6"/></svg>
+    </summary>
+    <div class="students" id="students"></div>
+  </details>
+
+  <details class="bells-box" id="bellsBox">
+    <summary>
+      <span class="t">Звонки · 2 смена</span>
+      <span class="r">13:15 – 18:45</span>
+      <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+    </summary>
+    <table class="bells" id="bells"></table>
+  </details>
+
+  <footer class="info">
+    <div class="grade">
+      <div class="cap">Класс</div>
+      <div class="val">7 «Г»</div>
+    </div>
+    <div class="teacher">
+      <div class="cap">Классный руководитель</div>
+      <div class="name">Ксения Сергеевна</div>
+    </div>
+    <a class="insta" href="https://www.instagram.com/shapyk_shokin_gymnasium_pvl?evlk=MTE5ajN3ZTM0dTQ5eg==" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.8"/><circle cx="17.2" cy="6.8" r=".9" fill="currentColor" stroke="none"/></svg>
+      Instagram школы
+    </a>
+  </footer>
+
+<script>
+{
+  // ---------- Данные ----------
+  // Звонки: номер урока -> [начало, конец]
+  const BELLS = {
+    0: ["13:15", "13:55"],
+    1: ["14:00", "14:40"],
+    2: ["14:45", "15:25"],
+    3: ["15:35", "16:15"],
+    4: ["16:20", "17:00"],
+    5: ["17:05", "17:45"],
+    6: ["18:05", "18:45"]
+  };
+
+  // Уроки: индекс дня JS (0 = Вс, 1 = Пн ... 6 = Сб) -> { номер: предмет }
+  const SCHEDULE = {
+    0: {},
+    1: { 1: "Русская литература", 2: "Физика", 3: "Алгебра", 4: "История", 5: "Физра" },
+    2: { 1: "Худ. труд", 2: "Английский", 3: "Русский язык", 4: "Казахский язык", 5: "Биология", 6: "Алгебра" },
+    3: { 0: "Физика", 1: "Геометрия", 2: "Английский", 3: "Биология", 4: "Химия", 5: "Казахский язык", 6: "Русский язык" },
+    4: { 0: "Физра", 1: "Русский язык", 2: "Русская литература", 3: "Физра", 4: "Алгебра", 5: "Казахский язык", 6: "История" },
+    5: { 0: "География", 1: "Казахский язык", 2: "Информатика", 3: "Английский", 4: "Физра", 5: "Геометрия", 6: "Всемирная история" },
+    6: {}
+  };
+
+  const DAY_SHORT = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+  const DAY_FULL  = ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"];
+  const DAY_ACC   = ["воскресенье", "понедельник", "вторник", "среду", "четверг", "пятницу", "субботу"];
+
+  // Кабинеты по предметам. Пустая строка или отсутствие предмета — кабинет не показывается.
+  const ROOMS = {
+    "Алгебра": "61",
+    "Геометрия": "61",
+    "Биология": "34",
+    "Русский язык": "11",
+    "Русская литература": "11",
+    "Физика": "62",
+    "Химия": "52",
+    "География": "54",
+    "История": "45",              // История Казахстана
+    "Всемирная история": "45",
+    "Английский": "57А / 19",     // 1 группа — 57А, 2 группа — 19
+    "Физра": "Спортзал",
+    "Казахский язык": "8 / 44",   // 1 группа — 8, 2 группа — 44
+    "Информатика": "53 / 17",     // 1 группа — 53, 2 группа — 17
+    "Худ. труд": "34"
+  };
+  // Подпись кабинета для таймера: «каб. 61», «каб. 57А / 19», «спортзал»
+  const roomText = subj => {
+    const r = ROOMS[subj];
+    if (!r) return "";
+    return /^\d/.test(r) ? `каб. ${r}` : r.toLowerCase();
+  };
+
+  // Учебный год 2026–2027 (приказ Минпросвещения РК № 213-НҚ от 29.07.2026)
+  const TERMS = [
+    { n: 1, from: "2026-09-01", to: "2026-10-25" },
+    { n: 2, from: "2026-11-02", to: "2026-12-27" },
+    { n: 3, from: "2027-01-11", to: "2027-03-21" },
+    { n: 4, from: "2027-03-29", to: "2027-05-25" }
+  ];
+  const VACATIONS = [
+    { name: "Осенние каникулы", from: "2026-10-26", to: "2026-11-01" },
+    { name: "Зимние каникулы",  from: "2026-12-28", to: "2027-01-10" },
+    { name: "Весенние каникулы", from: "2027-03-22", to: "2027-03-28" },
+    { name: "Летние каникулы",  from: "2027-05-26", to: "2027-08-31" }
+  ];
+  // Праздничные дни в учебное время. Если объявят перенос — просто добавьте дату.
+  const HOLIDAYS = {
+    "2026-12-16": "День Независимости",
+    "2027-03-08": "Международный женский день",
+    "2027-05-01": "Праздник единства народа Казахстана",
+    "2027-05-03": "Выходной (перенос с 1 мая)",
+    "2027-05-07": "День защитника Отечества",
+    "2027-05-09": "День Победы",
+    "2027-05-10": "Выходной (перенос с 9 мая)"
+  };
+
+  // Ученики класса 7 «Г»
+  const students = ["Адина С.", "Айлин А.", "Алина Б.", "Алихан А.", "Алихан С.", "Анель С.", "Асанали М.", "Глеб Л.", "Давид С.", "Данил Г.", "Дария Ш.", "Динара Ж.", "Еркежан Н.", "Ильяс Е.", "Лев Б.", "Малика О.", "Матвей Ц.", "Милана Н.", "Мирас Е.", "Надежда О.", "Рамиль К.", "Тимофей Г.", "Тимур К.", "Тимур С."];
+
+  // ---------- Утилиты ----------
+  const $ = id => document.getElementById(id);
+  const toSec = t => { const [h, m] = t.split(":").map(Number); return h * 3600 + m * 60; };
+  const pad = n => String(n).padStart(2, "0");
+  function fmt(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+    return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+  }
+  function plural(n, one, few, many) {
+    const a = n % 10, b = n % 100;
+    if (a === 1 && b !== 11) return one;
+    if (a >= 2 && a <= 4 && (b < 10 || b >= 20)) return few;
+    return many;
+  }
+  const mins = sec => Math.max(1, Math.ceil(sec / 60));
+  function inWords(sec) {
+    const total = Math.max(1, Math.round(sec / 60));
+    const h = Math.floor(total / 60), m = total % 60;
+    if (!h) return `${m} мин`;
+    if (h >= 24) {
+      const d = Math.floor(h / 24), hh = h % 24;
+      return `${d} ${plural(d, "день", "дня", "дней")}` + (hh ? ` ${hh} ч` : "");
+    }
+    return m ? `${h} ч ${m} мин` : `${h} ч`;
+  }
+
+  const MONTHS_GEN = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+  const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const parseDate = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+  const midnight = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const daysBetween = (a, b) => Math.round((midnight(b) - midnight(a)) / 86400000);
+  const dateWords = d => `${d.getDate()} ${MONTHS_GEN[d.getMonth()]}`;
+  const inRange = (k, r) => k >= r.from && k <= r.to;
+
+  // Почему день без уроков (или null, если учебный)
+  function offReason(date) {
+    const k = keyOf(date);
+    const vac = VACATIONS.find(v => inRange(k, v));
+    if (vac) return vac.name;
+    if (HOLIDAYS[k]) return HOLIDAYS[k];
+    if (!lessonsOf(date.getDay()).length) return "Выходной";
+    if (!TERMS.some(t => inRange(k, t))) return "Каникулы";
+    return null;
+  }
+
+  // Ближайший учебный день строго после date: { date, ahead } или null
+  function nextSchoolDate(date) {
+    for (let i = 1; i <= 120; i++) {
+      const d = addDays(date, i);
+      if (!offReason(d)) return { date: d, ahead: i };
+    }
+    return null;
+  }
+
+  const lessonsOf = day => Object.keys(SCHEDULE[day] || {}).map(Number).sort((a, b) => a - b);
+  const breakAfter = n => BELLS[n + 1] ? (toSec(BELLS[n + 1][0]) - toSec(BELLS[n][1])) / 60 : null;
+
+  // Следующий учебный день строго после day: { day, ahead }
+  function nextSchoolDay(day) {
+    for (let i = 1; i <= 7; i++) {
+      const d = (day + i) % 7;
+      if (lessonsOf(d).length) return { day: d, ahead: i };
+    }
+    return null;
+  }
+
+  // Следующий день по кругу Пн–Сб (из воскресенья — понедельник)
+  const nextInRow = d => (d >= 1 && d < 6) ? d + 1 : 1;
+
+  // ---------- Состояние "сейчас" ----------
+  function getState() {
+    const d = new Date();
+    const day = d.getDay();
+    const now = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds() + d.getMilliseconds() / 1000;
+    const clock = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    const date = d;
+    const reason = offReason(d);
+    if (reason) return { day, now, clock, date: d, type: "weekend", reason };
+    const nums = lessonsOf(day);
+
+    const first = nums[0], last = nums[nums.length - 1];
+    const firstStart = toSec(BELLS[first][0]);
+    if (now < firstStart) return { day, now, clock, date, type: "before", next: first, left: firstStart - now };
+
+    for (let i = 0; i < nums.length; i++) {
+      const n = nums[i];
+      const s = toSec(BELLS[n][0]), e = toSec(BELLS[n][1]);
+      if (now >= s && now < e) return { day, now, clock, date, type: "lesson", cur: n, left: e - now, total: e - s, start: s };
+      const nx = nums[i + 1];
+      if (nx !== undefined) {
+        const ns = toSec(BELLS[nx][0]);
+        if (now >= e && now < ns) return { day, now, clock, date, type: "break", prev: n, next: nx, left: ns - now, total: ns - e, start: e };
+      }
+    }
+    return { day, now, clock, date, type: "after", last };
+  }
+
+  let selected = new Date().getDay();
+  let lastDay = selected;
+
+  // ---------- Таймер ----------
+  function renderTimer(st) {
+    const L = $("tLabel"), V = $("tValue"), S = $("tSub"), P = $("tProg"), B = $("tBar");
+    $("clock").textContent = st.clock;
+    V.classList.remove("calm");
+    P.classList.add("hidden");
+    const subj = SCHEDULE[st.day];
+
+    if (st.type === "before") {
+      L.textContent = `До начала ${st.next} урока`;
+      V.textContent = fmt(st.left);
+      S.innerHTML = `${subj[st.next]}${roomText(subj[st.next]) ? " · " + roomText(subj[st.next]) : ""} <span class="m">· ${BELLS[st.next][0]}</span>`;
+    } else if (st.type === "lesson") {
+      L.textContent = `До конца ${st.cur} урока`;
+      V.textContent = fmt(st.left);
+      S.innerHTML = `${subj[st.cur]}${roomText(subj[st.cur]) ? " · " + roomText(subj[st.cur]) : ""} <span class="m">· до ${BELLS[st.cur][1]}</span>`;
+      P.classList.remove("hidden");
+      B.style.width = ((st.now - st.start) / st.total * 100).toFixed(2) + "%";
+    } else if (st.type === "break") {
+      L.textContent = "До конца перемены";
+      V.textContent = fmt(st.left);
+      S.innerHTML = `Далее ${subj[st.next]}${roomText(subj[st.next]) ? " · " + roomText(subj[st.next]) : ""} <span class="m">· ${st.next} урок · ${BELLS[st.next][0]}</span>`;
+      P.classList.remove("hidden");
+      B.style.width = ((st.now - st.start) / st.total * 100).toFixed(2) + "%";
+    } else {
+      // Спокойный режим: после уроков, выходной, праздник или каникулы
+      L.textContent = st.type === "after" ? "После уроков" : st.reason;
+      V.classList.add("calm");
+      const nx = nextSchoolDate(st.date);
+      if (!nx) {
+        V.textContent = "Летние каникулы";
+        S.textContent = "Новый учебный год начнётся 1 сентября";
+      } else {
+        const wd = nx.date.getDay();
+        const first = lessonsOf(wd)[0];
+        const start = BELLS[first][0];
+        const until = (nx.ahead * 86400) + toSec(start) - st.now;
+        V.textContent = nx.ahead === 1 ? `Завтра в ${start}`
+                      : nx.ahead < 7 ? `${DAY_FULL[wd]} в ${start}`
+                      : `${dateWords(nx.date)} в ${start}`;
+        S.innerHTML = `${first} урок · ${SCHEDULE[wd][first]} <span class="m">· через ${inWords(until)}</span>`;
+      }
+    }
+  }
+
+  // ---------- Четверть и неделя ----------
+  let lastTermKey = "";
+  function renderTerm(st) {
+    const k = keyOf(st.date);
+    if (k === lastTermKey) return;
+    lastTermKey = k;
+    const [L, R] = $("term").children;
+    const term = TERMS.find(t => inRange(k, t));
+    if (term) {
+      const mon = d => addDays(d, -((d.getDay() + 6) % 7));
+      const week = Math.floor(daysBetween(mon(parseDate(term.from)), mon(st.date)) / 7) + 1;
+      L.innerHTML = `<b>${term.n} четверть</b> · ${week} неделя`;
+      const vac = VACATIONS.find(v => v.from > k);
+      const left = vac ? daysBetween(st.date, parseDate(vac.from)) : 0;
+      R.textContent = vac ? `каникулы через ${left} ${plural(left, "день", "дня", "дней")}` : "";
+    } else {
+      const vac = VACATIONS.find(v => inRange(k, v));
+      const nextTerm = TERMS.find(t => t.from > k);
+      L.innerHTML = vac ? `<b>${vac.name}</b>` : nextTerm ? "<b>Каникулы</b>" : "<b>Учебный год окончен</b>";
+      R.textContent = nextTerm ? `${nextTerm.n} четверть с ${dateWords(parseDate(nextTerm.from))}` : "";
+    }
+  }
+
+  // ---------- Дни и Сегодня/Завтра ----------
+  function select(d) {
+    selected = d;
+    renderNav();
+    renderLessons(getState(), true);
+  }
+
+  function renderNav() {
+    const today = new Date().getDay();
+    const wrap = $("days");
+    wrap.innerHTML = "";
+    for (let d = 1; d <= 6; d++) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = (d === selected ? "active" : "") + (d === today ? " today" : "");
+      b.textContent = DAY_SHORT[d];
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", String(d === selected));
+      b.onclick = () => select(d);
+      wrap.appendChild(b);
+    }
+
+    const nd = nextInRow(selected);
+    const qN = $("qNext"), qT = $("qToday");
+    qN.textContent = `Далее: ${DAY_SHORT[nd]}`;
+    qN.setAttribute("aria-label", `Открыть ${DAY_ACC[nd]}`);
+    qT.classList.toggle("active", selected === today);
+
+    $("dayName").textContent = DAY_FULL[selected];
+    const n = lessonsOf(selected);
+    let meta;
+    if (!n.length) meta = "Нет уроков";
+    else meta = `${n.length} ${plural(n.length, "урок", "урока", "уроков")} · ${BELLS[n[0]][0]} – ${BELLS[n[n.length - 1]][1]}`;
+    const why = selected === today ? offReason(new Date()) : null;
+    if (why && why !== "Выходной" && n.length) meta = `Сегодня: ${why}`;
+    $("dayMeta").textContent = meta;
+  }
+
+  $("qToday").onclick = () => select(new Date().getDay());
+  $("qNext").onclick = () => select(nextInRow(selected));
+
+  // ---------- Список уроков ----------
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  let lastKey = "";
+  function renderLessons(st, force) {
+    const isToday = selected === st.day && st.type !== "weekend";
+    const key = [selected, isToday && st.type, isToday && (st.cur ?? st.prev ?? ""),
+                 isToday && (st.type === "lesson" || st.type === "break") ? mins(st.left) : ""].join("|");
+    if (!force && key === lastKey) return;
+    lastKey = key;
+
+    const wrap = $("lessons");
+    const nums = lessonsOf(selected);
+    if (!nums.length) {
+      const nx = nextSchoolDay(selected);
+      const first = lessonsOf(nx.day)[0];
+      wrap.innerHTML = `<div class="empty"><b>Выходной</b><span>Ближайший учебный день — ${DAY_ACC[nx.day]}, первый звонок в ${BELLS[first][0]}</span></div>`;
+      return;
+    }
+
+    let html = "";
+    nums.forEach((n, i) => {
+      let cls = "row", status = "";
+      const e = toSec(BELLS[n][1]);
+      if (isToday) {
+        if (st.type === "lesson" && st.cur === n) {
+          cls += " current";
+          status = `<div class="status"><span class="dot"></span>ИДЁТ<span class="left">ещё ${mins(st.left)} мин</span></div>`;
+        } else if (st.now >= e) cls += " past";
+      }
+      const subjName = SCHEDULE[selected][n];
+      const room = roomText(subjName);
+      const chip = room ? `<span class="room">${esc(room[0].toUpperCase() + room.slice(1))}</span>` : "";
+      html += `
+        <div class="${cls}" data-n="${n}">
+          <div class="num">${n}</div>
+          <div class="body">
+            <div class="subject">${subjName}</div>
+            ${status || chip ? `<div class="meta-line">${status}${chip}</div>` : ""}
+          </div>
+          <div class="time">${BELLS[n][0]} – ${BELLS[n][1]}</div>
+        </div>`;
+
+      const nx = nums[i + 1];
+      if (nx !== undefined) {
+        const len = (toSec(BELLS[nx][0]) - e) / 60;
+        let gcls = "gap", txt = `перемена ${len} мин`;
+        if (isToday) {
+          if (st.type === "break" && st.prev === n) {
+            gcls += " now";
+            txt = `<span class="live"></span>перемена ${len} мин · ещё ${mins(st.left)} мин`;
+          } else if (st.now >= toSec(BELLS[nx][0])) gcls += " past";
+        }
+        html += `<div class="${gcls}">${txt}</div>`;
+      }
+    });
+    wrap.innerHTML = html;
+  }
+
+  // ---------- Звонки ----------
+  let lastBellKey = "";
+  function renderBells(st) {
+    const k = st.type + "|" + (st.cur ?? st.prev ?? "");
+    if (k === lastBellKey) return;
+    lastBellKey = k;
+    let html = `<tr class="head"><td>Урок</td><td>Время</td><td>Перемена после</td></tr>`;
+    Object.keys(BELLS).map(Number).forEach(n => {
+      const b = breakAfter(n);
+      let cls = "";
+      if (st.type === "lesson" && st.cur === n) cls = "now";
+      if (st.type === "break" && st.prev === n) cls = "brk-now";
+      html += `<tr class="${cls}"><td>${n} урок</td><td>${BELLS[n][0]} – ${BELLS[n][1]}</td><td>${b === null ? "—" : b + " мин"}</td></tr>`;
+    });
+    $("bells").innerHTML = html;
+  }
+
+  // ---------- Ученики ----------
+  const _esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  $("stCount").textContent = `${students.length} чел.`;
+  $("students").innerHTML = students.length
+    ? `<ol>${[...students].sort((a, b) => a.localeCompare(b, "ru")).map((n, i) => `<li><span class="i">${i + 1}</span>${esc(n)}</li>`).join("")}</ol>`
+    : `<span class="none">Список учеников пока пуст</span>`;
+
+  // Запомнить, раскрыт ли блок звонков
+  const box = $("bellsBox");
+  try { if (localStorage.getItem("bellsOpen") === "1") box.open = true; } catch (e) {}
+  box.addEventListener("toggle", () => { try { localStorage.setItem("bellsOpen", box.open ? "1" : "0"); } catch (e) {} });
+
+  // ---------- Цикл ----------
+  function tick() {
+    const st = getState();
+    if (st.day !== lastDay) {           // наступили новые сутки
+      lastDay = st.day;
+      selected = st.day;
+      renderNav();
+      lastKey = "";
+    }
+    renderTerm(st);
+    renderTimer(st);
+    renderLessons(st, false);
+    renderBells(st);
+  }
+
+  renderNav();
+  tick();
+  setInterval(tick, 1000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+}
+</script>
+</body>
+</html>
