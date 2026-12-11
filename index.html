@@ -26,6 +26,7 @@
     --faint: #71717A;   /* ~4.5:1 — второстепенный текст */
     --dim: #52525B;     /* только для линий и неактивных рамок */
     --live: #30D158;
+    /* Шрифтовая шкала: 11 подписи · 13 второстепенное · 15 основной · 17 заголовок · 24 · 38 таймер */
   }
   * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; -webkit-tap-highlight-color: transparent; }
   html, body { background: var(--bg); color: var(--text); }
@@ -52,7 +53,7 @@
   /* ---------- Четверть / неделя ---------- */
   .term {
     display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
-    margin: 0 4px 8px; font-size: 12px; color: var(--muted);
+    margin: 0 4px 8px; font-size: 13px; color: var(--muted);
     font-variant-numeric: tabular-nums;
   }
   .term b { font-weight: 500; color: var(--text); }
@@ -67,7 +68,7 @@
   }
   .timer-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .timer-label { font-size: 13px; color: var(--muted); }
-  .clock { font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .clock { font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; }
   .timer-value {
     font-size: 38px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1;
     margin: 4px 0 2px; color: #FFFFFF;
@@ -110,9 +111,9 @@
     margin: 16px 2px 8px;
   }
   .dayname { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
-  .daymeta { font-size: 12px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+  .daymeta { font-size: 13px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
   .quick { grid-template-columns: 1fr 1fr; flex: 0 0 auto; border-radius: 9px; }
-  .quick button { height: 28px; padding: 0 12px; font-size: 12px; border-radius: 7px; white-space: nowrap; }
+  .quick button { height: 28px; padding: 0 12px; font-size: 13px; border-radius: 7px; white-space: nowrap; }
 
   /* ---------- Список уроков ---------- */
   .list {
@@ -158,10 +159,15 @@
   .row.current .time { color: #A1A1AA; }
   .meta-line {
     display: flex; align-items: center; gap: 8px; margin-top: 2px;
-    font-size: 12px; color: var(--muted); white-space: nowrap; flex-wrap: wrap; row-gap: 2px;
+    font-size: 13px; color: var(--muted); white-space: nowrap; flex-wrap: wrap; row-gap: 2px;
   }
   .room { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
   @media (max-width: 380px) { .quick button { padding: 0 9px; } }
+  @media (max-width: 360px) {
+    .term { font-size: 11px; }
+    .term span { white-space: nowrap; }
+    .daymeta { white-space: normal; }
+  }
   .row.current .room { color: #D4D4D8; }
   .meta-line .status { margin-top: 0; }
 
@@ -197,7 +203,7 @@
   }
   .bells-box summary::-webkit-details-marker { display: none; }
   .bells-box .t { flex: 1; font-size: 15px; font-weight: 500; }
-  .bells-box .r { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .bells-box .r { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .bells {
     width: 100%; border-collapse: collapse;
     font-size: 13px; font-variant-numeric: tabular-nums;
@@ -215,7 +221,7 @@
   /* ---------- Вкладка «Класс» ---------- */
   .acc + .bells-box { margin-top: 10px; }
   .count {
-    font-size: 12px; font-weight: 500; color: #A1A1AA;
+    font-size: 13px; font-weight: 500; color: #A1A1AA;
     font-variant-numeric: tabular-nums;
     padding: 1px 8px; border-radius: 999px; background: #18181B;
   }
@@ -224,7 +230,7 @@
   .students {
     border-top: 1px solid var(--line);
     padding: 12px 14px 14px;
-    font-size: 14px; line-height: 1.6; color: #E4E4E7;
+    font-size: 15px; line-height: 1.6; color: #E4E4E7;
   }
   .students ol { list-style: none; }
   .students li {
@@ -233,12 +239,12 @@
   }
   .students li:first-child { border-top: none; padding-top: 0; }
   .students li:last-child { padding-bottom: 0; }
-  .students .i { flex: 0 0 18px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+  .students .i { flex: 0 0 18px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
   .students .none { font-size: 13px; color: var(--muted); }
   @media (prefers-reduced-motion: reduce) { .chev-down { transition: none; } }
 
   /* ---------- Портфель ---------- */
-  .bells-box .sub { font-size: 12px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+  .bells-box .sub { font-size: 13px; color: var(--muted); font-weight: 400; margin-left: 6px; }
   .count.done { background: var(--live); color: #000000; }
   .bag { border-top: 1px solid var(--line); padding: 4px 14px 6px; }
   .bag label {
@@ -258,8 +264,8 @@
   .bag input:checked { background: #FFFFFF; border-color: #FFFFFF; }
   .bag input:checked::after { opacity: 1; }
   .bag input:focus-visible { outline: 1px solid #FFFFFF; outline-offset: 2px; }
-  .bag .what { flex: 1; font-size: 14px; color: var(--text); transition: color .15s; }
-  .bag .what small { display: block; font-size: 12px; color: var(--muted); }
+  .bag .what { flex: 1; font-size: 15px; color: var(--text); transition: color .15s; }
+  .bag .what small { display: block; font-size: 13px; color: var(--muted); }
   .bag input:checked + .what { color: var(--faint); text-decoration: line-through; }
   .bag input:checked + .what small { color: var(--dim); }
   .bag .none { display: block; padding: 10px 0; font-size: 13px; color: var(--muted); }
@@ -271,12 +277,12 @@
     padding: 8px 0; border-top: 1px solid var(--line);
   }
   .groups .g:first-child { border-top: none; }
-  .groups .g-name { font-size: 14px; }
-  .groups .g-name small { display: block; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .groups .g-name { font-size: 15px; }
+  .groups .g-name small { display: block; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .groups .seg { grid-template-columns: repeat(3, 1fr); width: 140px; flex: none; }
-  .groups .seg button { height: 28px; font-size: 12px; }
+  .groups .seg button { height: 28px; font-size: 13px; }
   .groups .seg button.active { background: #2C2C2E; color: #FFFFFF; }
-  .groups .hint { font-size: 12px; color: var(--muted); padding: 8px 0 0; }
+  .groups .hint { font-size: 13px; color: var(--muted); padding: 8px 0 0; }
 
   /* ---------- Классный руководитель + Instagram ---------- */
   .info { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: stretch; }
@@ -285,13 +291,13 @@
     border-radius: 14px; padding: 10px 14px;
   }
   .grade .cap { font-size: 11px; color: var(--muted); }
-  .grade .val { font-size: 14px; font-weight: 600; color: #FFFFFF; margin-top: 1px; white-space: nowrap; letter-spacing: -0.01em; }
+  .grade .val { font-size: 15px; font-weight: 600; color: #FFFFFF; margin-top: 1px; white-space: nowrap; letter-spacing: -0.01em; }
   .teacher {
     flex: 1; background: var(--surface); border: 1px solid var(--border);
     border-radius: 14px; padding: 10px 14px;
   }
   .teacher .cap { font-size: 11px; color: var(--muted); }
-  .teacher .name { font-size: 14px; font-weight: 500; color: var(--text); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .teacher .name { font-size: 15px; font-weight: 500; color: var(--text); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .insta {
     flex: 1 1 100%; display: flex; align-items: center; justify-content: center; gap: 7px;
     padding: 0 14px; min-height: 44px;
