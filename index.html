@@ -236,6 +236,46 @@
   .students .none { font-size: 13px; color: var(--muted); }
   @media (prefers-reduced-motion: reduce) { .chev-down { transition: none; } }
 
+  /* ---------- Портфель ---------- */
+  .bells-box .sub { font-size: 12px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+  .count.done { background: var(--live); color: #000000; }
+  .bag { border-top: 1px solid var(--line); padding: 4px 14px 6px; }
+  .bag label {
+    display: flex; align-items: center; gap: 12px; padding: 9px 0;
+    border-top: 1px solid var(--line); cursor: pointer;
+  }
+  .bag label:first-child { border-top: none; }
+  .bag input {
+    appearance: none; -webkit-appearance: none; flex: none; margin: 0;
+    width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--dim);
+    display: grid; place-items: center; transition: background .15s, border-color .15s;
+  }
+  .bag input::after {
+    content: ""; width: 5px; height: 9px; margin-top: -2px;
+    border: solid #000000; border-width: 0 2px 2px 0; transform: rotate(45deg); opacity: 0;
+  }
+  .bag input:checked { background: #FFFFFF; border-color: #FFFFFF; }
+  .bag input:checked::after { opacity: 1; }
+  .bag input:focus-visible { outline: 1px solid #FFFFFF; outline-offset: 2px; }
+  .bag .what { flex: 1; font-size: 14px; color: var(--text); transition: color .15s; }
+  .bag .what small { display: block; font-size: 12px; color: var(--muted); }
+  .bag input:checked + .what { color: var(--faint); text-decoration: line-through; }
+  .bag input:checked + .what small { color: var(--dim); }
+  .bag .none { display: block; padding: 10px 0; font-size: 13px; color: var(--muted); }
+
+  /* ---------- Мои группы ---------- */
+  .groups { border-top: 1px solid var(--line); padding: 4px 14px 10px; }
+  .groups .g {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 8px 0; border-top: 1px solid var(--line);
+  }
+  .groups .g:first-child { border-top: none; }
+  .groups .g-name { font-size: 14px; }
+  .groups .g-name small { display: block; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .groups .seg { grid-template-columns: repeat(3, 1fr); width: 140px; flex: none; }
+  .groups .seg button { height: 28px; font-size: 12px; }
+  .groups .hint { font-size: 12px; color: var(--muted); padding: 8px 0 0; }
+
   /* ---------- Классный руководитель + Instagram ---------- */
   .info { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: stretch; }
   .grade {
@@ -291,6 +331,15 @@
 
   <div class="list" id="lessons"></div>
 
+  <details class="bells-box acc" id="bagBox">
+    <summary>
+      <span class="t">Портфель<span class="sub" id="bagFor"></span></span>
+      <span class="count" id="bagCount">0</span>
+      <svg class="chev-down" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6"/></svg>
+    </summary>
+    <div class="bag" id="bag"></div>
+  </details>
+
   <details class="bells-box acc" id="studentsBox">
     <summary>
       <span class="t">Ученики</span>
@@ -307,6 +356,15 @@
       <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
     </summary>
     <table class="bells" id="bells"></table>
+  </details>
+
+  <details class="bells-box acc" id="groupsBox">
+    <summary>
+      <span class="t">Мои группы</span>
+      <span class="count" id="grCount"></span>
+      <svg class="chev-down" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6"/></svg>
+    </summary>
+    <div class="groups" id="groups"></div>
   </details>
 
   <footer class="info">
@@ -371,15 +429,35 @@
     "Информатика": "53 / 17",     // 1 группа — 53, 2 группа — 17
     "Худ. труд": "34"
   };
-  // Подпись кабинета для таймера: «каб. 61», «каб. 57А / 19», «спортзал»
   const esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  // «Алгебра · каб. 61» — предмет с кабинетом, уже экранированный для innerHTML
-  const subjWithRoom = subj => esc(subj) + (roomText(subj) ? " · " + esc(roomText(subj)) : "");
-  const roomText = subj => {
+
+  // Предметы, которые идут по группам: кабинеты записаны как «1 группа / 2 группа»
+  const GROUP_SUBJECTS = Object.keys(ROOMS).filter(s => ROOMS[s].includes(" / "));
+  // Выбранные группы: { "Английский": 2, ... }. Не выбрано — показываются оба кабинета.
+  let myGroups = {};
+  try { myGroups = JSON.parse(localStorage.getItem("groups")) || {}; } catch (e) {}
+  const roomOf = subj => {
     const r = ROOMS[subj];
+    if (!r || !r.includes(" / ")) return r || "";
+    const g = myGroups[subj];
+    return g ? r.split(" / ")[g - 1] : r;
+  };
+
+  // Что положить в портфель. Предмета нет в списке — «учебник и тетрадь».
+  const BRING = {
+    "Физра": "спортивная форма и кроссовки",
+    "Худ. труд": "материалы для урока",
+    "Информатика": "тетрадь"
+  };
+
+  // Подпись кабинета для таймера: «каб. 61», «каб. 57А / 19», «спортзал»
+  const roomText = subj => {
+    const r = roomOf(subj);
     if (!r) return "";
     return /^\d/.test(r) ? `каб. ${r}` : r.toLowerCase();
   };
+  // «Алгебра · каб. 61» — предмет с кабинетом, уже экранированный для innerHTML
+  const subjWithRoom = subj => esc(subj) + (roomText(subj) ? " · " + esc(roomText(subj)) : "");
 
   // Учебный год 2026–2027 (приказ Минпросвещения РК № 213-НҚ от 29.07.2026)
   const TERMS = [
@@ -710,6 +788,79 @@
   const bellNums = Object.keys(BELLS).map(Number).sort((a, b) => a - b);
   $("bellsRange").textContent = `${BELLS[bellNums[0]][0]} – ${BELLS[bellNums[bellNums.length - 1]][1]}`;
 
+  // ---------- Мои группы ----------
+  function renderGroups() {
+    const chosen = GROUP_SUBJECTS.filter(s => myGroups[s]).length;
+    $("grCount").textContent = `${chosen} из ${GROUP_SUBJECTS.length}`;
+    $("groups").innerHTML = GROUP_SUBJECTS.map((subj, i) => {
+      const g = myGroups[subj] || 0;
+      const [r1, r2] = ROOMS[subj].split(" / ");
+      const btn = (v, label) => `<button type="button" data-s="${i}" data-g="${v}" class="${g === v ? "active" : ""}" aria-pressed="${g === v}">${label}</button>`;
+      return `<div class="g">
+          <div class="g-name">${esc(subj)}<small>1 гр. — ${esc(r1)} · 2 гр. — ${esc(r2)}</small></div>
+          <div class="seg">${btn(0, "Обе")}${btn(1, "1 гр.")}${btn(2, "2 гр.")}</div>
+        </div>`;
+    }).join("") + `<div class="hint">Выбери свою группу — в расписании и таймере останется только твой кабинет.</div>`;
+  }
+  $("groups").addEventListener("click", e => {
+    const b = e.target.closest("button[data-g]");
+    if (!b) return;
+    const subj = GROUP_SUBJECTS[+b.dataset.s], g = +b.dataset.g;
+    if (g) myGroups[subj] = g; else delete myGroups[subj];
+    try { localStorage.setItem("groups", JSON.stringify(myGroups)); } catch (e) {}
+    renderGroups();
+    const st = getState();
+    renderLessons(st, true);
+    renderTimer(st);
+  });
+  renderGroups();
+
+  // ---------- Портфель ----------
+  // Собираем на ближайший учебный день: сегодня, если уроки ещё не начались, иначе следующий.
+  function bagTarget(st) {
+    if (st.type === "before") return { date: midnight(st.date), ahead: 0 };
+    const nx = nextSchoolDate(st.date);
+    return nx ? { date: nx.date, ahead: nx.ahead } : null;
+  }
+  let bag = { date: "", done: [] };
+  try { bag = JSON.parse(localStorage.getItem("bag")) || bag; } catch (e) {}
+  let bagSubjects = [];
+  let lastBagKey = "";
+  function renderBag(st, force) {
+    const t = bagTarget(st);
+    const key = t ? keyOf(t.date) : "none";
+    if (!force && key === lastBagKey) return;
+    lastBagKey = key;
+    const cnt = $("bagCount");
+    if (!t) {
+      $("bagFor").textContent = "";
+      cnt.textContent = "—";
+      cnt.classList.remove("done");
+      $("bag").innerHTML = `<span class="none">Учебный год окончен — портфель можно убрать до сентября</span>`;
+      return;
+    }
+    if (bag.date !== key) bag = { date: key, done: [] };   // новый день — галочки с нуля
+    const wd = t.date.getDay();
+    $("bagFor").textContent = t.ahead === 0 ? "на сегодня" : t.ahead === 1 ? "на завтра" : `на ${DAY_ACC[wd]}`;
+    bagSubjects = [...new Set(lessonsOf(wd).map(n => SCHEDULE[wd][n]))];
+    const done = bagSubjects.filter(s => bag.done.includes(s)).length;
+    cnt.textContent = `${done}/${bagSubjects.length}`;
+    cnt.classList.toggle("done", done === bagSubjects.length);
+    $("bag").innerHTML = bagSubjects.map((s, i) => `<label>
+        <input type="checkbox" data-i="${i}" ${bag.done.includes(s) ? "checked" : ""}>
+        <span class="what">${esc(s)}<small>${esc(BRING[s] || "учебник и тетрадь")}</small></span>
+      </label>`).join("");
+  }
+  $("bag").addEventListener("change", e => {
+    const s = bagSubjects[+e.target.dataset.i];
+    if (s === undefined) return;
+    bag.done = e.target.checked ? [...bag.done, s] : bag.done.filter(x => x !== s);
+    try { localStorage.setItem("bag", JSON.stringify(bag)); } catch (e) {}
+    const done = bagSubjects.filter(x => bag.done.includes(x)).length;
+    $("bagCount").textContent = `${done}/${bagSubjects.length}`;
+    $("bagCount").classList.toggle("done", done === bagSubjects.length);
+  });
+
   // Запомнить, раскрыт ли блок звонков
   const box = $("bellsBox");
   try { if (localStorage.getItem("bellsOpen") === "1") box.open = true; } catch (e) {}
@@ -728,6 +879,7 @@
     renderTimer(st);
     renderLessons(st, false);
     renderBells(st);
+    renderBag(st, false);
   }
 
   renderNav();
