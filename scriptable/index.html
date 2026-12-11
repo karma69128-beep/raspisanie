@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Код виджета для Scriptable</title>
+<style>
+  body { margin: 0; background: #000; color: #fff; font: 16px -apple-system, system-ui, sans-serif; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 22px; margin: 8px 0 4px; }
+  p { color: #8e8e93; margin: 0 0 12px; font-size: 15px; }
+  button { position: sticky; top: 8px; width: 100%; padding: 14px; border: 0; border-radius: 12px;
+    background: #0a84ff; color: #fff; font: 600 17px -apple-system, system-ui, sans-serif; z-index: 1; }
+  button.ok { background: #30d158; }
+  pre { background: #1c1c1e; border-radius: 12px; padding: 12px; overflow-x: auto; margin-top: 12px;
+    font: 12px ui-monospace, Menlo, monospace; line-height: 1.45; white-space: pre; }
+  ol { color: #c7c7cc; padding-left: 20px; font-size: 15px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Виджет «Расписание» для Scriptable</h1>
+  <p>7 «Г», 2 смена · 106 строк</p>
+  <ol>
+    <li>Нажми «Скопировать код».</li>
+    <li>Scriptable → скрипт → удали всё старое → вставь.</li>
+    <li>Последняя строка должна быть <code>Script.complete();</code></li>
+  </ol>
+  <button id="copy">Скопировать код</button>
+  <pre id="code">// Расписание 7 «Г» — виджет Scriptable (короткая версия)
+const BELLS = [[&quot;13:15&quot;,&quot;13:55&quot;],[&quot;14:00&quot;,&quot;14:40&quot;],[&quot;14:50&quot;,&quot;15:30&quot;],[&quot;15:45&quot;,&quot;16:25&quot;],[&quot;16:35&quot;,&quot;17:15&quot;],[&quot;17:20&quot;,&quot;18:00&quot;],[&quot;18:05&quot;,&quot;18:45&quot;]];
+const S = {
+  1: [null, &quot;Русская литература&quot;, &quot;Физика&quot;, &quot;Алгебра&quot;, &quot;История&quot;, &quot;Физра&quot;],
+  2: [null, &quot;Худ. труд&quot;, &quot;Английский&quot;, &quot;Русский язык&quot;, &quot;Казахский язык&quot;, &quot;Биология&quot;, &quot;Алгебра&quot;],
+  3: [&quot;Физика&quot;, &quot;Геометрия&quot;, &quot;Английский&quot;, &quot;Биология&quot;, &quot;Химия&quot;, &quot;Казахский язык&quot;, &quot;Русский язык&quot;],
+  4: [&quot;Физра&quot;, &quot;Русский язык&quot;, &quot;Русская литература&quot;, &quot;Физра&quot;, &quot;Алгебра&quot;, &quot;Казахский язык&quot;, &quot;История&quot;],
+  5: [&quot;География&quot;, &quot;Казахский язык&quot;, &quot;Информатика&quot;, &quot;Английский&quot;, &quot;Физра&quot;, &quot;Геометрия&quot;, &quot;Всемирная история&quot;]
+};
+const ROOMS = { &quot;Алгебра&quot;: &quot;61&quot;, &quot;Геометрия&quot;: &quot;61&quot;, &quot;Биология&quot;: &quot;34&quot;, &quot;Русский язык&quot;: &quot;11&quot;, &quot;Русская литература&quot;: &quot;11&quot;, &quot;Физика&quot;: &quot;62&quot;, &quot;Химия&quot;: &quot;52&quot;, &quot;География&quot;: &quot;54&quot;, &quot;История&quot;: &quot;45&quot;, &quot;Всемирная история&quot;: &quot;45&quot;, &quot;Английский&quot;: &quot;57А / 19&quot;, &quot;Физра&quot;: &quot;спортзал&quot;, &quot;Казахский язык&quot;: &quot;8 / 44&quot;, &quot;Информатика&quot;: &quot;53 / 17&quot;, &quot;Худ. труд&quot;: &quot;34&quot; };
+const OFF = [[&quot;2026-12-16&quot;, &quot;2026-12-16&quot;], [&quot;2026-12-28&quot;, &quot;2027-01-10&quot;], [&quot;2027-03-08&quot;, &quot;2027-03-08&quot;], [&quot;2027-03-22&quot;, &quot;2027-03-28&quot;], [&quot;2027-05-01&quot;, &quot;2027-05-10&quot;], [&quot;2027-05-26&quot;, &quot;2027-08-31&quot;]];
+const DAYS = [&quot;ВС&quot;, &quot;ПН&quot;, &quot;ВТ&quot;, &quot;СР&quot;, &quot;ЧТ&quot;, &quot;ПТ&quot;, &quot;СБ&quot;];
+const MON = [&quot;ЯНВ&quot;, &quot;ФЕВ&quot;, &quot;МАР&quot;, &quot;АПР&quot;, &quot;МАЯ&quot;, &quot;ИЮН&quot;, &quot;ИЮЛ&quot;, &quot;АВГ&quot;, &quot;СЕН&quot;, &quot;ОКТ&quot;, &quot;НОЯ&quot;, &quot;ДЕК&quot;];
+const WHITE = Color.white(), GRAY = new Color(&quot;#8E8E93&quot;), DARK = new Color(&quot;#48484A&quot;);
+const GREEN = new Color(&quot;#30D158&quot;), ORANGE = new Color(&quot;#FF9F0A&quot;);
+
+const p2 = n =&gt; String(n).padStart(2, &quot;0&quot;);
+const key = d =&gt; d.getFullYear() + &quot;-&quot; + p2(d.getMonth() + 1) + &quot;-&quot; + p2(d.getDate());
+const at = (d, t) =&gt; new Date(d.getFullYear(), d.getMonth(), d.getDate(), +t.slice(0, 2), +t.slice(3));
+const isSchool = d =&gt; S[d.getDay()] &amp;&amp; !OFF.some(r =&gt; key(d) &gt;= r[0] &amp;&amp; key(d) &lt;= r[1]);
+const lessons = d =&gt; S[d.getDay()].map((s, n) =&gt; s &amp;&amp; { n, s, a: at(d, BELLS[n][0]), b: at(d, BELLS[n][1]) }).filter(x =&gt; x);
+const room = s =&gt; ROOMS[s] ? (/^\d/.test(ROOMS[s]) ? &quot;каб. &quot; + ROOMS[s] : ROOMS[s]) : &quot;&quot;;
+
+// Что сейчас
+const now = new Date();
+let day = new Date(now), list = isSchool(day) ? lessons(day) : [];
+if (!list.length || now &gt;= list[list.length - 1].b) {
+  for (let i = 1; i &lt; 120; i++) {
+    day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+    if (isSchool(day)) break;
+  }
+  list = lessons(day);
+}
+let label, until, color = WHITE, title, sub, cur = -1, nxt = -1;
+const i = list.findIndex(l =&gt; now &lt; l.b);
+const L = list[i];
+if (now &gt;= L.a) {
+  cur = L.n; label = &quot;ДО КОНЦА &quot; + L.n + &quot; УРОКА&quot;; until = L.b; color = GREEN;
+  title = L.s; sub = room(L.s);
+} else if (i &gt; 0) {
+  nxt = L.n; label = &quot;ДО КОНЦА ПЕРЕМЕНЫ&quot;; until = L.a; color = ORANGE;
+  title = &quot;Далее: &quot; + L.s; sub = room(L.s);
+} else {
+  nxt = L.n; label = &quot;ДО &quot; + L.n + &quot; УРОКА&quot;; until = L.a;
+  title = L.s; sub = room(L.s);
+}
+
+// Виджет
+const w = new ListWidget();
+w.backgroundColor = Color.black();
+w.setPadding(12, 14, 12, 14);
+w.url = &quot;https://karma69128-beep.github.io/raspisanie/&quot;;
+const t = (st, s, size, c, bold) =&gt; {
+  const x = st.addText(String(s));
+  x.font = bold ? Font.semiboldSystemFont(size) : Font.systemFont(size);
+  x.textColor = c; x.lineLimit = 1; x.minimumScaleFactor = 0.7;
+  return x;
+};
+
+const head = w.addStack();
+t(head, &quot;РАСПИСАНИЕ&quot;, 14, WHITE, true);
+head.addSpacer();
+t(head, DAYS[day.getDay()] + &quot;, &quot; + day.getDate() + &quot; &quot; + MON[day.getMonth()], 11, GRAY);
+w.addSpacer(4);
+
+const body = w.addStack();
+const left = body.addStack();
+left.layoutVertically();
+left.size = new Size(172, 0);
+for (const l of list) {
+  const r = left.addStack();
+  r.spacing = 6;
+  r.setPadding(0, 4, 0, 4);
+  const hl = l.n === cur || l.n === nxt;
+  if (hl) { r.backgroundColor = new Color(l.n === cur ? &quot;#30D158&quot; : &quot;#FF9F0A&quot;, 0.18); r.cornerRadius = 5; }
+  const past = now &gt;= l.b;
+  const n = r.addText(l.n + &quot; &quot; + BELLS[l.n][0]);
+  n.font = Font.regularMonospacedSystemFont(11);
+  n.textColor = hl ? (l.n === cur ? GREEN : ORANGE) : past ? DARK : GRAY;
+  t(r, l.s, 12, past ? DARK : WHITE, hl);
+}
+body.addSpacer(10);
+
+const right = body.addStack();
+right.layoutVertically();
+t(right, label, 10, GRAY, true);
+const timer = right.addDate(until);
+if (until - now &gt; 20 * 3600000) timer.applyRelativeStyle(); else timer.applyTimerStyle();
+timer.font = Font.boldMonospacedSystemFont(24);
+timer.textColor = color;
+timer.minimumScaleFactor = 0.6;
+t(right, title, 11, WHITE, true);
+if (sub) t(right, sub, 10, GRAY);
+right.addSpacer(6);
+const last = list[list.length - 1];
+t(right, &quot;Старт дня в &quot; + BELLS[list[0].n][0], 10, GRAY);
+t(right, &quot;Конец в &quot; + BELLS[last.n][1], 10, GRAY);
+const left2 = list.filter(l =&gt; now &lt; l.b).length;
+t(right, &quot;Осталось уроков: &quot; + left2, 10, GRAY);
+
+const marks = list.flatMap(l =&gt; [l.a, l.b]).filter(m =&gt; m &gt; now);
+w.refreshAfterDate = marks.length &amp;&amp; marks[0] - now &lt; 900000 ? marks[0] : new Date(+now + 900000);
+
+if (config.runsInWidget) Script.setWidget(w);
+else await w.presentMedium();
+Script.complete();
+</pre>
+</div>
+<script>
+  const btn = document.getElementById("copy");
+  const pre = document.getElementById("code");
+  btn.onclick = async () => {
+    const text = pre.textContent;
+    try { await navigator.clipboard.writeText(text); }
+    catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      document.execCommand("copy"); ta.remove();
+    }
+    btn.textContent = "Скопировано ✓"; btn.classList.add("ok");
+    setTimeout(() => { btn.textContent = "Скопировать код"; btn.classList.remove("ok"); }, 2000);
+  };
+</script>
+</body>
+</html>
