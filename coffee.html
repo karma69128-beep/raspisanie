@@ -39,6 +39,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html { scroll-behavior: smooth; }
   body {
+    position: relative;
     background: var(--bg);
     color: var(--text);
     font-family: var(--body);
@@ -50,7 +51,7 @@
   /* мягкое зерно на фоне, как бумага */
   body::before {
     content: "";
-    position: fixed; inset: 0;
+    position: absolute; inset: 0;
     pointer-events: none; z-index: 0;
     opacity: .35;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .18 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -68,9 +69,7 @@
     transition: background .4s var(--ease), box-shadow .4s var(--ease);
   }
   .nav.solid {
-    background: rgba(245, 236, 224, .78);
-    -webkit-backdrop-filter: blur(14px) saturate(1.2);
-    backdrop-filter: blur(14px) saturate(1.2);
+    background: rgba(245, 236, 224, .96);
     box-shadow: 0 1px 0 var(--line);
   }
   .logo { font-family: var(--wide); font-weight: 700; font-size: 13px; letter-spacing: -.01em; }
@@ -106,6 +105,7 @@
     display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
     text-align: center; overflow: hidden;
   }
+  .hero { background: radial-gradient(120% 90% at 50% 20%, #FFF7EC 0%, #F7EBDD 55%, #EEDCC7 100%); }
   #field { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .hero::after { /* мягкий переход поля в фон страницы */
     content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 22%;
@@ -124,8 +124,9 @@
     color: var(--text);
     text-shadow: 0 2px 0 rgba(255, 248, 238, .6), 0 18px 40px rgba(122, 72, 40, .22);
     white-space: nowrap;
+    will-change: transform;
   }
-  .hero h1 .ch { display: inline-block; will-change: transform, opacity, filter; }
+  .hero h1 .ch { display: inline-block; }
   .hero h1 .sp { display: inline-block; width: .28em; }
   .hero p {
     margin: 18px auto 0; max-width: 34ch;
@@ -136,7 +137,6 @@
     padding: 8px 14px; border-radius: 999px; background: rgba(255, 248, 238, .75);
     box-shadow: inset 0 0 0 1px var(--line);
     font-size: 13px; font-weight: 600; color: var(--muted);
-    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: #4F8A3C; box-shadow: 0 0 0 0 rgba(79, 138, 60, .5); animation: pulse 2.4s infinite; }
   .dot.off { background: #B4876A; animation: none; }
@@ -263,7 +263,6 @@
   .sheet-bg {
     position: fixed; inset: 0; z-index: 40; background: rgba(42, 27, 18, .38);
     opacity: 0; pointer-events: none; transition: opacity .35s var(--ease);
-    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
   }
   .sheet-bg.open { opacity: 1; pointer-events: auto; }
   .sheet {
@@ -584,7 +583,7 @@ function pickSprite() { let r = Math.random() * totalW; for (const sp of SPRITES
 let P = [];
 const ZMAX = 14, ZMIN = 1.3;
 function makeParticles() {
-  const n = Math.round(Math.min(1400, Math.max(500, W * H / 1500)));
+  const n = Math.round(Math.min(650, Math.max(260, W * H / 2200)));
   P = Array.from({ length: n }, () => ({
     x: (Math.random() * 2 - 1) * 9,
     z: ZMIN + Math.random() * (ZMAX - ZMIN),
@@ -595,12 +594,15 @@ function makeParticles() {
     sp: pickSprite(),
     lift: Math.random(),
   }));
+  P.sort((a, b) => b.z - a.z);   // дальние рисуем первыми; порядок дальше держится сам
 }
 function resize() {
-  DPR = Math.min(devicePixelRatio || 1, 2);
   W = cv.clientWidth; H = cv.clientHeight;
+  // не больше ~1 млн пикселей на холсте: цветы мягкие, а кадров заметно больше
+  DPR = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(1.0e6 / (W * H)));
   cv.width = W * DPR; cv.height = H * DPR;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.imageSmoothingQuality = 'low';
   makeParticles();
 }
 addEventListener('resize', resize);
@@ -618,41 +620,43 @@ function frame(now) {
     mouse.x += (mouse.tx - mouse.x) * 0.05; mouse.y += (mouse.ty - mouse.y) * 0.05;
     const scrollP = Math.min(1, scrollY / (H || 1));
     const k = introState.v;
-    ctx.clearRect(0, 0, W, H);
-
-    // небо: тёплый свет сверху
-    const sky = ctx.createRadialGradient(W * 0.5, H * 0.2, 0, W * 0.5, H * 0.2, Math.max(W, H) * 0.8);
-    sky.addColorStop(0, '#FFF7EC'); sky.addColorStop(0.55, '#F7EBDD'); sky.addColorStop(1, '#EEDCC7');
-    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cv.width, cv.height);
 
     const unit = Math.max(10, Math.min(W, H) * 0.022); // базовый размер цветка
     const cx = W / 2 - mouse.x * 40;
     const horizon = H * (0.56 - scrollP * 0.4) + mouse.y * 16;
     const ground = 1.35 + (1 - k) * 2.5;             // при старте поле «поднимается» снизу
 
-    P.sort((a, b) => b.z - a.z);
-    for (const p of P) {
+    const fade = k * (1 - scrollP * 0.6);
+    const waveT1 = t * 0.9, waveT2 = t * 0.7, swayT = t * 0.6;
+    let wrapped = 0;
+    for (let i = 0; i < P.length; i++) {
+      const p = P[i];
       if (!reduce) {
         p.z -= dt * 0.55;
         p.rot += p.vr * dt;
-        if (p.z < ZMIN) { p.z = ZMAX; p.x = (Math.random() * 2 - 1) * 9; }
+        if (p.z < ZMIN) { p.z = ZMAX; p.x = (Math.random() * 2 - 1) * 9; wrapped++; continue; }
       }
-      const wave = Math.sin(p.x * 0.55 + t * 0.9) * 0.22 + Math.cos(p.z * 0.45 - t * 0.7) * 0.25;
+      const wave = Math.sin(p.x * 0.55 + waveT1) * 0.22 + Math.cos(p.z * 0.45 - waveT2) * 0.25;
       const rise = scrollP * scrollP * (2.2 + p.lift * 3.5);         // при скролле лепестки взлетают
       const y = ground + wave + p.yo - rise;
       const s = 4 / p.z;                               // перспектива
-      const sx = cx + p.x * W * 0.11 * s + Math.sin(t * 0.6 + p.lift * 6) * 4;
+      const sx = cx + p.x * W * 0.11 * s + Math.sin(swayT + p.lift * 6) * 4;
       const sy = horizon + y * H * 0.09 * s;
       const size = p.size * unit * s;
-      if (sx < -40 || sx > W + 40 || sy < -40 || sy > H + 40 || size < 0.6) continue;
-      const far = 1 - (p.z - ZMIN) / (ZMAX - ZMIN);
-      ctx.globalAlpha = Math.min(1, far * 1.6) * k * (1 - scrollP * 0.6);
-      ctx.save();
-      ctx.translate(sx, sy); ctx.rotate(p.rot);
+      if (size < 1 || sx < -size || sx > W + size || sy < -size || sy > H + size) continue;
+      const a = Math.min(1, (1 - (p.z - ZMIN) / (ZMAX - ZMIN)) * 1.6) * fade;
+      if (a < 0.03) continue;
+      ctx.globalAlpha = a;
+      const c = Math.cos(p.rot) * DPR, sn = Math.sin(p.rot) * DPR;
+      ctx.setTransform(c, sn, -sn, c, sx * DPR, sy * DPR);
       ctx.drawImage(p.sp, -size, -size, size * 2, size * 2);
-      ctx.restore();
     }
+    // перекинутые в даль частицы ставим в начало списка, чтобы рисовались первыми
+    if (wrapped) { const near = P.filter(p => p.z === ZMAX); P = near.concat(P.filter(p => p.z !== ZMAX)); }
     ctx.globalAlpha = 1;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     // дымка у горизонта
     const haze = ctx.createLinearGradient(0, horizon - 60, 0, horizon + 90);
     haze.addColorStop(0, 'rgba(247,235,221,0)'); haze.addColorStop(0.5, 'rgba(247,235,221,.85)'); haze.addColorStop(1, 'rgba(247,235,221,0)');
