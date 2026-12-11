@@ -22,9 +22,9 @@
     --line: #18181B;
     --border: #1C1C1F;
     --text: #F5F5F7;
-    --muted: #71717A;
-    --faint: #52525B;
-    --dim: #3F3F46;
+    --muted: #8E8E93;   /* ~6:1 на чёрном */
+    --faint: #71717A;   /* ~4.5:1 — второстепенный текст */
+    --dim: #52525B;     /* только для линий и неактивных рамок */
     --live: #30D158;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; -webkit-tap-highlight-color: transparent; }
@@ -90,10 +90,13 @@
   .days { grid-template-columns: repeat(6, 1fr); margin-top: 10px; }
   .seg button {
     position: relative; border: none; background: transparent; color: var(--muted);
-    font-size: 13px; font-weight: 500; height: 32px; border-radius: 8px;
+    font-size: 13px; font-weight: 500; height: 36px; border-radius: 8px;
     transition: background .15s, color .15s;
   }
   .seg button.active { background: #FFFFFF; color: #000000; }
+  /* Зона нажатия не меньше 44px, внешний вид прежний */
+  .seg button::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+  .seg button:active { opacity: .7; }
   .days button.today:not(.active) { color: var(--text); }
   .days button.today::after {
     content: ""; position: absolute; left: 50%; bottom: 3px;
@@ -155,7 +158,7 @@
   .row.current .time { color: #A1A1AA; }
   .meta-line {
     display: flex; align-items: center; gap: 8px; margin-top: 2px;
-    font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden;
+    font-size: 12px; color: var(--muted); white-space: nowrap; flex-wrap: wrap; row-gap: 2px;
   }
   .room { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
   @media (max-width: 380px) { .quick button { padding: 0 9px; } }
@@ -195,8 +198,6 @@
   .bells-box summary::-webkit-details-marker { display: none; }
   .bells-box .t { flex: 1; font-size: 15px; font-weight: 500; }
   .bells-box .r { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .chev { width: 14px; height: 14px; color: var(--muted); transition: transform .2s; flex: none; }
-  .bells-box[open] .chev { transform: rotate(90deg); }
   .bells {
     width: 100%; border-collapse: collapse;
     font-size: 13px; font-variant-numeric: tabular-nums;
@@ -207,7 +208,7 @@
   .bells td:first-child { color: var(--muted); width: 64px; padding-right: 0; }
   .bells td:nth-child(2) { color: var(--text); }
   .bells td:last-child { text-align: right; color: var(--muted); }
-  .bells tr.head td { font-size: 11px; color: var(--dim); padding-top: 8px; padding-bottom: 6px; }
+  .bells tr.head td { font-size: 11px; color: var(--faint); padding-top: 8px; padding-bottom: 6px; }
   .bells tr.now td:first-child, .bells tr.now td:nth-child(2) { color: #FFFFFF; font-weight: 500; }
   .bells tr.brk-now td:last-child { color: #FFFFFF; }
 
@@ -219,7 +220,7 @@
     padding: 1px 8px; border-radius: 999px; background: #18181B;
   }
   .chev-down { width: 14px; height: 14px; color: var(--muted); flex: none; transition: transform .25s ease; }
-  .acc[open] .chev-down { transform: rotate(180deg); }
+  .bells-box[open] .chev-down { transform: rotate(180deg); }
   .students {
     border-top: 1px solid var(--line);
     padding: 12px 14px 14px;
@@ -274,6 +275,7 @@
   .groups .g-name small { display: block; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .groups .seg { grid-template-columns: repeat(3, 1fr); width: 140px; flex: none; }
   .groups .seg button { height: 28px; font-size: 12px; }
+  .groups .seg button.active { background: #2C2C2E; color: #FFFFFF; }
   .groups .hint { font-size: 12px; color: var(--muted); padding: 8px 0 0; }
 
   /* ---------- Классный руководитель + Instagram ---------- */
@@ -353,7 +355,7 @@
     <summary>
       <span class="t">Звонки · 2 смена</span>
       <span class="r" id="bellsRange"></span>
-      <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+      <svg class="chev-down" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6"/></svg>
     </summary>
     <table class="bells" id="bells"></table>
   </details>
@@ -585,8 +587,10 @@
     return { day, now, clock, date, type: "after", last };
   }
 
-  let selected = new Date().getDay();
-  let lastDay = selected;
+  // В день без уроков (сб, вс) сразу открываем следующий учебный день
+  const defaultDay = () => { const d = new Date().getDay(); return lessonsOf(d).length ? d : nextInRow(d); };
+  let selected = defaultDay();
+  let lastDay = new Date().getDay();
 
   // ---------- Таймер ----------
   // Ширина полоски прогресса. При сбросе (урок → перемена) без анимации,
@@ -871,7 +875,7 @@
     const st = getState();
     if (st.day !== lastDay) {           // наступили новые сутки
       lastDay = st.day;
-      selected = st.day;
+      selected = defaultDay();
       renderNav();
       lastKey = "";
     }
