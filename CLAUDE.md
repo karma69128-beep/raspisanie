@@ -34,3 +34,6 @@
 без тире вместо запятых, без перечислений по три ради ритма, без «Отличный вопрос!»
 и «Надеюсь, это поможет». Если humanizer не установлен, скачай его:
 https://github.com/blader/humanizer (файл SKILL.md в ~/.claude/skills/humanizer/).
+Для дизайна и вёрстки бери скил ui-ux-pro-max. Если его нет, скопируй папку
+`.claude/skills/ui-ux-pro-max` из https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
+в ~/.claude/skills/ (папку scripts/tests можно не брать).
