@@ -266,9 +266,9 @@
 
   <div class="term" id="term"><span>&nbsp;</span><span></span></div>
 
-  <section class="timer" aria-live="polite">
+  <section class="timer">
     <div class="timer-top">
-      <div class="timer-label" id="tLabel">&nbsp;</div>
+      <div class="timer-label" id="tLabel" aria-live="polite">&nbsp;</div>
       <div class="clock" id="clock"></div>
     </div>
     <div class="timer-value" id="tValue">--:--</div>
@@ -303,7 +303,7 @@
   <details class="bells-box" id="bellsBox">
     <summary>
       <span class="t">Звонки · 2 смена</span>
-      <span class="r">13:15 – 18:45</span>
+      <span class="r" id="bellsRange"></span>
       <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
     </summary>
     <table class="bells" id="bells"></table>
@@ -331,10 +331,10 @@
   const BELLS = {
     0: ["13:15", "13:55"],
     1: ["14:00", "14:40"],
-    2: ["14:45", "15:25"],
-    3: ["15:35", "16:15"],
-    4: ["16:20", "17:00"],
-    5: ["17:05", "17:45"],
+    2: ["14:50", "15:30"],
+    3: ["15:45", "16:25"],
+    4: ["16:35", "17:15"],
+    5: ["17:20", "18:00"],
     6: ["18:05", "18:45"]
   };
 
@@ -372,6 +372,9 @@
     "Худ. труд": "34"
   };
   // Подпись кабинета для таймера: «каб. 61», «каб. 57А / 19», «спортзал»
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  // «Алгебра · каб. 61» — предмет с кабинетом, уже экранированный для innerHTML
+  const subjWithRoom = subj => esc(subj) + (roomText(subj) ? " · " + esc(roomText(subj)) : "");
   const roomText = subj => {
     const r = ROOMS[subj];
     if (!r) return "";
@@ -508,6 +511,14 @@
   let lastDay = selected;
 
   // ---------- Таймер ----------
+  // Ширина полоски прогресса. При сбросе (урок → перемена) без анимации,
+  // иначе полоска заметно «отъезжает» со 100% назад к нулю.
+  function setBar(B, pct) {
+    const prev = parseFloat(B.style.width) || 0;
+    if (pct < prev) { B.style.transition = "none"; B.style.width = pct.toFixed(2) + "%"; B.offsetWidth; B.style.transition = ""; }
+    else B.style.width = pct.toFixed(2) + "%";
+  }
+
   function renderTimer(st) {
     const L = $("tLabel"), V = $("tValue"), S = $("tSub"), P = $("tProg"), B = $("tBar");
     $("clock").textContent = st.clock;
@@ -518,19 +529,19 @@
     if (st.type === "before") {
       L.textContent = `До начала ${st.next} урока`;
       V.textContent = fmt(st.left);
-      S.innerHTML = `${subj[st.next]}${roomText(subj[st.next]) ? " · " + roomText(subj[st.next]) : ""} <span class="m">· ${BELLS[st.next][0]}</span>`;
+      S.innerHTML = `${subjWithRoom(subj[st.next])} <span class="m">· ${BELLS[st.next][0]}</span>`;
     } else if (st.type === "lesson") {
       L.textContent = `До конца ${st.cur} урока`;
       V.textContent = fmt(st.left);
-      S.innerHTML = `${subj[st.cur]}${roomText(subj[st.cur]) ? " · " + roomText(subj[st.cur]) : ""} <span class="m">· до ${BELLS[st.cur][1]}</span>`;
+      S.innerHTML = `${subjWithRoom(subj[st.cur])} <span class="m">· до ${BELLS[st.cur][1]}</span>`;
       P.classList.remove("hidden");
-      B.style.width = ((st.now - st.start) / st.total * 100).toFixed(2) + "%";
+      setBar(B, (st.now - st.start) / st.total * 100);
     } else if (st.type === "break") {
       L.textContent = "До конца перемены";
       V.textContent = fmt(st.left);
-      S.innerHTML = `Далее ${subj[st.next]}${roomText(subj[st.next]) ? " · " + roomText(subj[st.next]) : ""} <span class="m">· ${st.next} урок · ${BELLS[st.next][0]}</span>`;
+      S.innerHTML = `Далее ${subjWithRoom(subj[st.next])} <span class="m">· ${st.next} урок · ${BELLS[st.next][0]}</span>`;
       P.classList.remove("hidden");
-      B.style.width = ((st.now - st.start) / st.total * 100).toFixed(2) + "%";
+      setBar(B, (st.now - st.start) / st.total * 100);
     } else {
       // Спокойный режим: после уроков, выходной, праздник или каникулы
       L.textContent = st.type === "after" ? "После уроков" : st.reason;
@@ -547,7 +558,7 @@
         V.textContent = nx.ahead === 1 ? `Завтра в ${start}`
                       : nx.ahead < 7 ? `${DAY_FULL[wd]} в ${start}`
                       : `${dateWords(nx.date)} в ${start}`;
-        S.innerHTML = `${first} урок · ${SCHEDULE[wd][first]} <span class="m">· через ${inWords(until)}</span>`;
+        S.innerHTML = `${first} урок · ${esc(SCHEDULE[wd][first])} <span class="m">· через ${inWords(until)}</span>`;
       }
     }
   }
@@ -617,7 +628,6 @@
   $("qNext").onclick = () => select(nextInRow(selected));
 
   // ---------- Список уроков ----------
-  const esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   let lastKey = "";
   function renderLessons(st, force) {
     const isToday = selected === st.day && st.type !== "weekend";
@@ -652,7 +662,7 @@
         <div class="${cls}" data-n="${n}">
           <div class="num">${n}</div>
           <div class="body">
-            <div class="subject">${subjName}</div>
+            <div class="subject">${esc(subjName)}</div>
             ${status || chip ? `<div class="meta-line">${status}${chip}</div>` : ""}
           </div>
           <div class="time">${BELLS[n][0]} – ${BELLS[n][1]}</div>
@@ -692,11 +702,13 @@
   }
 
   // ---------- Ученики ----------
-  const _esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   $("stCount").textContent = `${students.length} чел.`;
   $("students").innerHTML = students.length
     ? `<ol>${[...students].sort((a, b) => a.localeCompare(b, "ru")).map((n, i) => `<li><span class="i">${i + 1}</span>${esc(n)}</li>`).join("")}</ol>`
     : `<span class="none">Список учеников пока пуст</span>`;
+
+  const bellNums = Object.keys(BELLS).map(Number).sort((a, b) => a - b);
+  $("bellsRange").textContent = `${BELLS[bellNums[0]][0]} – ${BELLS[bellNums[bellNums.length - 1]][1]}`;
 
   // Запомнить, раскрыт ли блок звонков
   const box = $("bellsBox");
